@@ -4,11 +4,24 @@ body {
 
 .layout {
   display: flex;
+  align-items: flex-start;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
 }
 
 .config {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 32px;
+}
+
+.config .legend {
+  flex-basis: 100%;
 }
 
 .config h3 {
@@ -28,11 +41,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin: 0px 0px 12px 0px;
-}
-
-#render-button {
-  margin: 12px 0px 0px 0px;
+  margin: 0px;
 }
 
 .legend-bar {
@@ -43,4 +52,9 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 0.8em;
+}
+
+#render-button {
+  align-self: flex-start;
+  margin-top: 24px;
 }
