@@ -8,6 +8,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script defer src="math.js"></script>
   <script defer src="draw.js"></script>
+  <script defer src="presets.js"></script>
   <script defer src="main.js"></script>
 </head>
 
@@ -28,6 +29,9 @@
 
         <div class="section">
           <h3>Path</h3>
+          <select id="path-preset">
+            <option value="custom">Custom</option>
+          </select>
           <label>
             x(t) = <input type="text" id="curve-x">
           </label>
@@ -74,6 +78,9 @@
 
         <div class="section">
           <h3>Vector Field</h3>
+          <select id="field-preset">
+            <option value="custom">Custom</option>
+          </select>
           <label>u(x, y) = <input type="text" id="field-u"></label>
           <label>v(x, y) = <input type="text" id="field-v"></label>
           <label>

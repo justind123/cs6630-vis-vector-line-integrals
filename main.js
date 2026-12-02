@@ -147,9 +147,73 @@ function readInputs() {
   return true;
 }
 
+// adds options to preset input based on preset constants in presets.js
+function fillPresetSelect(selector, presets) {
+  d3.select(selector)
+    .selectAll('option.preset')
+    .data(presets)
+    .join('option')
+    .attr('class', 'preset')
+    .attr('value', (d, i) => i)
+    .text(d => d.name);
+}
+
+// detects which preset is currently selected
+function syncPresetSelects() {
+  // path preset
+  const x = d3.select('#curve-x').property('value');
+  const y = d3.select('#curve-y').property('value');
+  const pathIndex = PATH_PRESETS.findIndex(p => p.x === x && p.y === y);
+  d3.select('#path-preset').property('value', pathIndex >= 0 ? pathIndex : 'custom');
+
+  // vector field preset
+  const u = d3.select('#field-u').property('value');
+  const v = d3.select('#field-v').property('value');
+  const fieldIndex = FIELD_PRESETS.findIndex(p => p.u === u && p.v === v);
+  d3.select('#field-preset').property('value', fieldIndex >= 0 ? fieldIndex : 'custom');
+}
+
+function setupPresets() {
+  fillPresetSelect('#path-preset', PATH_PRESETS);
+  fillPresetSelect('#field-preset', FIELD_PRESETS);
+
+  // choosing a path preset fills x(t), y(t), and the t-end slider
+  d3.select('#path-preset').on('change', (event) => {
+    const preset = PATH_PRESETS[event.target.value];
+    if (!preset) {
+      return;
+    }
+
+    d3.select('#curve-x').property('value', preset.x);
+    d3.select('#curve-y').property('value', preset.y);
+    d3.select('#t-end').property('value', preset.tEnd);
+
+    updateInputLabels();
+  });
+
+  // choosing a field preset fills u(x, y) and v(x, y)
+  d3.select('#field-preset').on('change', (event) => {
+    const preset = FIELD_PRESETS[event.target.value];
+    if (!preset) {
+      return;
+    }
+
+    d3.select('#field-u').property('value', preset.u);
+    d3.select('#field-v').property('value', preset.v);
+  });
+
+  // hand-editing an equation switches the dropdown to "Custom" once it stops matching
+  d3.selectAll('#curve-x, #curve-y, #field-u, #field-v').on('input', syncPresetSelects);
+
+  // pick the right option on page load based on the state defaults
+  syncPresetSelects();
+}
+
+
 // init config panel with input defaults and labels
 function setupConfig() {
   initInputs();
+  setupPresets();
   updateInputLabels();
 
   // keep slider labels live while dragging
