@@ -1,5 +1,5 @@
 body {
-  margin: 0;
+  margin: 12px;
 }
 
 .layout {
@@ -10,6 +10,7 @@ body {
 .side-panel {
   display: flex;
   flex-direction: column;
+  margin-top: 16px;
 }
 
 .config {
