@@ -4,7 +4,7 @@
 
 // See for more info and workings for path animation: https://d3js.org/d3-timer
 
-const DIVERGING_COLORS = ['#0000ff', '#000000', '#ff0000'];
+const DIVERGING_COLORS = ['#0000ff', '#444444', '#ff0000'];
 const SOLID_PATH_COLOR = 'red';
 
 
@@ -67,10 +67,12 @@ function createDivergingScale(values) {
     domainMax = 1;
   }
 
-  return d3.scaleLinear()
+  // divergind scale with exponential transform
+  // helps to show pos/neg values close to zero
+  return d3.scaleDivergingPow()
+    .exponent(.40)
     .domain([-domainMax, 0, domainMax])
-    .range(DIVERGING_COLORS)
-    .interpolate(d3.interpolateLab)
+    .interpolator(d3.piecewise(d3.interpolateLab, DIVERGING_COLORS))
     .clamp(true);
 }
 
@@ -153,11 +155,11 @@ function drawStyledPath(segments, scales, colorScale) {
   }
 
   drawArea(layers.area, areaSegments, scales, colorScale);
-  drawPath(layers.path, segments, scales, lineColor);
+  drawPath(layers.path, segments, scales, lineColor, style);
   d3.select('#path-legend').style('display', legendDisplay);
 }
 
-function drawPath(layer, segments, scales, color) {
+function drawPath(layer, segments, scales, color, style) {
   layer.selectAll('line')
     .data(segments)
     .join('line')
@@ -166,7 +168,7 @@ function drawPath(layer, segments, scales, color) {
     .attr('x2', d => scales.x(d.b.x))
     .attr('y2', d => scales.y(d.b.y))
     .attr('stroke', color)
-    .attr('stroke-width', 2)
+    .attr('stroke-width', style === 'gradient' ? 4 : 2);
 }
 
 const AREA_MAX_PX = 40; // largest band width possible so it doesn't explode
@@ -259,10 +261,19 @@ function animatePath(segments, scales, colorScale) {
   });
 }
 
+// builds the color scale gradient from the defined color scale
+// ensures the scales for the line path and legend match
 function updatePathLegend(colorScale) {
   const [min, , max] = colorScale.domain();
+
+  const stops = d3.range(500).map(i => {
+    const fraction = i / 500;
+    const value = min + fraction * (max - min);
+    return `${colorScale(value)} ${fraction * 100}%`;
+  });
+
   d3.select('#path-legend .legend-bar')
-    .style('background', `linear-gradient(to right, ${DIVERGING_COLORS.join(', ')})`);
+    .style('background', `linear-gradient(to right, ${stops.join(', ')})`);
   d3.select('#legend-min').text(formatNumber(min, 2));
   d3.select('#legend-max').text(formatNumber(max, 2));
 }
